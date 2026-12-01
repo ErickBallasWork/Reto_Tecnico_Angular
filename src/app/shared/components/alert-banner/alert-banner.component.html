@@ -1,0 +1,59 @@
+<div
+  class="bp-alert"
+  [class.bp-alert--success]="type() === 'success'"
+  [class.bp-alert--error]="type() === 'error'"
+  [class.bp-alert--warning]="type() === 'warning'"
+  [class.bp-alert--info]="type() === 'info'"
+  [attr.role]="type() === 'error' ? 'alert' : 'status'"
+  aria-live="polite"
+>
+  <div class="bp-alert__icon" aria-hidden="true">
+    @switch (type()) {
+      @case ('success') {
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.8" />
+          <path d="M6.2 10.2L8.8 12.8L13.8 7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      }
+      @case ('error') {
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.8" />
+          <path d="M10 6V10.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="10" cy="13.8" r="1" fill="currentColor" />
+        </svg>
+      }
+      @default {
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.8" />
+          <path d="M10 9V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="10" cy="6.2" r="1" fill="currentColor" />
+        </svg>
+      }
+    }
+  </div>
+
+  <div class="bp-alert__content">
+    @if (title()) {
+      <strong class="bp-alert__title">{{ title() }}</strong>
+    }
+    <p class="bp-alert__message">{{ message() }}</p>
+  </div>
+
+  <div class="bp-alert__actions">
+    @if (retryable()) {
+      <button type="button" class="bp-alert__retry" (click)="retried.emit()">
+        Reintentar
+      </button>
+    }
+    @if (dismissible()) {
+      <button
+        type="button"
+        class="bp-alert__close"
+        aria-label="Cerrar notificación"
+        (click)="dismissed.emit()"
+      >
+        ×
+      </button>
+    }
+  </div>
+</div>

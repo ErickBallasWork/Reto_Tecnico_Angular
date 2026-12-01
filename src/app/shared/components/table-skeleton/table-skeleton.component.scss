@@ -1,0 +1,70 @@
+@keyframes bp-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.bp-skeleton {
+  width: 100%;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 76px minmax(160px, 1.2fr) minmax(200px, 1.6fr) 150px 170px 48px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--bp-border);
+  }
+
+  &__cell {
+    display: flex;
+    align-items: center;
+
+    &--logo {
+      justify-content: center;
+    }
+
+    &--actions {
+      justify-content: flex-end;
+    }
+  }
+
+  &__shimmer {
+    display: inline-block;
+    background: linear-gradient(90deg, #ECEFF3 25%, #F7F9FB 50%, #ECEFF3 75%);
+    background-size: 800px 100%;
+    animation: bp-shimmer 1.4s infinite linear;
+  }
+
+  &__circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  &__bar {
+    height: 14px;
+    border-radius: 4px;
+
+    &--sm {
+      width: 92px;
+    }
+
+    &--md {
+      width: 75%;
+    }
+
+    &--lg {
+      width: 90%;
+    }
+  }
+
+  &__dot {
+    width: 18px;
+    height: 24px;
+    border-radius: 4px;
+  }
+}

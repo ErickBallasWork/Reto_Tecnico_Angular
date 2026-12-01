@@ -1,0 +1,64 @@
+.bp-modal {
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(15, 23, 42, 0.55);
+  }
+
+  &__dialog {
+    width: 100%;
+    max-width: 460px;
+    background-color: var(--bp-bg-surface);
+    border-radius: var(--bp-radius-lg);
+    box-shadow: var(--bp-shadow-modal);
+    overflow: hidden;
+  }
+
+  &__body {
+    padding: 32px 28px 28px;
+  }
+
+  &__message {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--bp-text-primary);
+  }
+
+  &__divider {
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--bp-border);
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px 28px 24px;
+  }
+
+  &__btn {
+    flex: 1;
+    max-width: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bp-modal {
+    &__body {
+      padding: 24px 20px 20px;
+    }
+
+    &__footer {
+      padding: 16px 20px 20px;
+    }
+  }
+}

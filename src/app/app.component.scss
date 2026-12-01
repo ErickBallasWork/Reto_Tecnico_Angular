@@ -1,0 +1,19 @@
+.bp-main {
+  min-height: calc(100vh - 72px);
+
+  &__toast {
+    max-width: 1120px;
+    margin: 16px auto 0;
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .bp-main {
+    min-height: calc(100vh - 60px);
+
+    &__toast {
+      padding: 0 16px;
+    }
+  }
+}

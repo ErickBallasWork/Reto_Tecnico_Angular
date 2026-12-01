@@ -1,0 +1,169 @@
+<section class="bp-list-page" aria-labelledby="products-heading">
+  <h1 id="products-heading" class="bp-sr-only">Listado de Productos Financieros</h1>
+
+  <div class="bp-list-page__toolbar">
+    <div class="bp-list-page__search">
+      <input
+        type="search"
+        class="bp-list-page__search-input"
+        placeholder="Search..."
+        aria-label="Buscar productos financieros"
+        [value]="state.searchTerm()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <a routerLink="/products/new" class="bp-btn bp-btn--primary bp-list-page__add-btn">
+      Agregar
+    </a>
+  </div>
+
+  @if (state.error()) {
+    <div class="bp-list-page__alert">
+      <app-alert-banner
+        type="error"
+        title="No se pudo cargar el catálogo"
+        [message]="state.error()!"
+        [dismissible]="false"
+        [retryable]="true"
+        (retried)="state.loadProducts()"
+      />
+    </div>
+  }
+
+  <div class="bp-card">
+    @if (state.loading()) {
+      <app-table-skeleton [rows]="state.pageSize()" />
+    } @else {
+      <div class="bp-table-wrapper">
+        <table class="bp-table">
+          <thead class="bp-table__head">
+            <tr class="bp-table__row bp-table__row--header">
+              <th class="bp-table__th bp-table__th--logo" scope="col">Logo</th>
+              <th class="bp-table__th" scope="col">Nombre del producto</th>
+              <th class="bp-table__th" scope="col">
+                <span class="bp-table__header-label">
+                  Descripción
+                  <span
+                    class="bp-info-badge"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Información sobre descripción del producto"
+                    data-tooltip="Resumen comercial de las características del producto financiero."
+                  >
+                    i
+                  </span>
+                </span>
+              </th>
+              <th class="bp-table__th" scope="col">
+                <span class="bp-table__header-label">
+                  Fecha de liberación
+                  <span
+                    class="bp-info-badge"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Información sobre fecha de liberación"
+                    data-tooltip="Fecha a partir de la cual el producto está disponible para los clientes."
+                  >
+                    i
+                  </span>
+                </span>
+              </th>
+              <th class="bp-table__th" scope="col">
+                <span class="bp-table__header-label">
+                  Fecha de reestructuración
+                  <span
+                    class="bp-info-badge"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Información sobre fecha de reestructuración"
+                    data-tooltip="Fecha programada de revisión del producto (exactamente 1 año después de la liberación)."
+                  >
+                    i
+                  </span>
+                </span>
+              </th>
+              <th class="bp-table__th bp-table__th--actions" scope="col">
+                <span class="bp-sr-only">Acciones</span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody class="bp-table__body">
+            @for (product of state.visibleProducts(); track product.id) {
+              <tr class="bp-table__row">
+                <td class="bp-table__td bp-table__td--logo">
+                  @if (hasLogoImage(product)) {
+                    <img
+                      class="bp-product-logo"
+                      [src]="product.logo"
+                      [alt]="'Logo de ' + product.name"
+                      width="40"
+                      height="40"
+                      (error)="onLogoError(product.id)"
+                    />
+                  } @else {
+                    <span
+                      class="bp-product-avatar"
+                      role="img"
+                      [attr.aria-label]="'Iniciales de ' + product.name"
+                    >
+                      {{ getProductInitials(product.name) }}
+                    </span>
+                  }
+                </td>
+                <td class="bp-table__td bp-table__td--name">{{ product.name }}</td>
+                <td class="bp-table__td bp-table__td--desc">{{ product.description }}</td>
+                <td class="bp-table__td bp-table__td--date">{{ formatDate(product.date_release) }}</td>
+                <td class="bp-table__td bp-table__td--date">{{ formatDate(product.date_revision) }}</td>
+                <td class="bp-table__td bp-table__td--actions">
+                  <app-dropdown-menu
+                    [ariaLabel]="'Acciones para ' + product.name"
+                    (actionSelected)="onProductAction($event, product)"
+                  />
+                </td>
+              </tr>
+            } @empty {
+              <tr class="bp-table__row">
+                <td class="bp-table__empty" colspan="6">
+                  @if (state.searchTerm().trim()) {
+                    No se encontraron productos que coincidan con "{{ state.searchTerm() }}".
+                  } @else {
+                    No hay productos financieros registrados.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="bp-card__footer">
+        <span class="bp-card__results">
+          {{ state.totalVisibleCount() }} Resultados
+        </span>
+
+        <div class="bp-card__pagination">
+          <select
+            class="bp-page-select"
+            aria-label="Cantidad de registros por página"
+            [value]="state.pageSize()"
+            (change)="onPageSizeChange($event)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size" [selected]="state.pageSize() === size">{{ size }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+  </div>
+
+  <app-confirm-modal
+    [isOpen]="productToDelete() !== null"
+    [productName]="productToDelete()?.name ?? ''"
+    [isProcessing]="state.deleting()"
+    (cancelled)="onCancelDelete()"
+    (confirmed)="onConfirmDelete()"
+  />
+</section>

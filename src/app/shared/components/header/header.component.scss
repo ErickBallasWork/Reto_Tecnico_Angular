@@ -1,0 +1,51 @@
+.bp-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72px;
+  padding: 0 24px;
+  background-color: var(--bp-bg-surface);
+  border-bottom: 1px solid var(--bp-border);
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--bp-navy);
+
+    &:focus-visible {
+      outline: 2px solid var(--bp-navy);
+      outline-offset: 4px;
+      border-radius: var(--bp-radius-sm);
+    }
+  }
+
+  &__isotipo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--bp-navy);
+  }
+}
+
+@media (max-width: 600px) {
+  .bp-header {
+    height: 60px;
+
+    &__title {
+      font-size: 16px;
+      letter-spacing: 0.06em;
+    }
+  }
+}

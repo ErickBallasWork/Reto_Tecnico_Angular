@@ -1,0 +1,24 @@
+<div class="bp-skeleton" role="status" aria-busy="true" aria-label="Cargando productos financieros">
+  @for (row of rowIndices(); track row) {
+    <div class="bp-skeleton__row">
+      <div class="bp-skeleton__cell bp-skeleton__cell--logo">
+        <span class="bp-skeleton__shimmer bp-skeleton__circle"></span>
+      </div>
+      <div class="bp-skeleton__cell bp-skeleton__cell--name">
+        <span class="bp-skeleton__shimmer bp-skeleton__bar bp-skeleton__bar--md"></span>
+      </div>
+      <div class="bp-skeleton__cell bp-skeleton__cell--desc">
+        <span class="bp-skeleton__shimmer bp-skeleton__bar bp-skeleton__bar--lg"></span>
+      </div>
+      <div class="bp-skeleton__cell bp-skeleton__cell--date">
+        <span class="bp-skeleton__shimmer bp-skeleton__bar bp-skeleton__bar--sm"></span>
+      </div>
+      <div class="bp-skeleton__cell bp-skeleton__cell--date">
+        <span class="bp-skeleton__shimmer bp-skeleton__bar bp-skeleton__bar--sm"></span>
+      </div>
+      <div class="bp-skeleton__cell bp-skeleton__cell--actions">
+        <span class="bp-skeleton__shimmer bp-skeleton__dot"></span>
+      </div>
+    </div>
+  }
+</div>

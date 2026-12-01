@@ -1,0 +1,40 @@
+<div class="bp-dropdown">
+  <button
+    #triggerBtn
+    type="button"
+    class="bp-dropdown__trigger"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="menu"
+    (click)="toggle($event)"
+  >
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <circle cx="9" cy="3.5" r="1.5" fill="currentColor" />
+      <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+      <circle cx="9" cy="14.5" r="1.5" fill="currentColor" />
+    </svg>
+  </button>
+
+  @if (isOpen()) {
+    <ul
+      class="bp-dropdown__menu"
+      role="menu"
+      [style.top.px]="menuPosition().top"
+      [style.left.px]="menuPosition().left"
+    >
+      @for (item of items(); track item.id) {
+        <li class="bp-dropdown__item" role="none">
+          <button
+            type="button"
+            role="menuitem"
+            class="bp-dropdown__action"
+            [class.bp-dropdown__action--danger]="item.danger"
+            (click)="selectItem(item.id, $event)"
+          >
+            {{ item.label }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

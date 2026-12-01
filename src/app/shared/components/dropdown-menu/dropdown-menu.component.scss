@@ -1,0 +1,74 @@
+.bp-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--bp-text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--bp-btn-secondary-bg);
+      color: var(--bp-navy);
+      outline: none;
+    }
+  }
+
+  &__menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 152px;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background-color: var(--bp-bg-surface);
+    border: 1px solid var(--bp-border);
+    border-radius: var(--bp-radius-md);
+    box-shadow: var(--bp-shadow-dropdown);
+  }
+
+  &__item {
+    display: block;
+  }
+
+  &__action {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: transparent;
+    color: var(--bp-text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--bp-bg-page);
+      outline: none;
+    }
+
+    &--danger {
+      color: var(--bp-error);
+
+      &:hover,
+      &:focus-visible {
+        background-color: var(--bp-error-bg);
+      }
+    }
+  }
+}

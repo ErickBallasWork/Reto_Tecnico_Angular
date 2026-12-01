@@ -1,0 +1,154 @@
+<section class="bp-form-page">
+  <div class="bp-form-page__back-row">
+    <a routerLink="/products" class="bp-form-page__back-link">
+      ← Volver al listado
+    </a>
+  </div>
+
+  <div class="bp-form-card">
+    <h1 class="bp-form-card__title">
+      {{ isEditMode() ? 'Formulario de Edición' : 'Formulario de Registro' }}
+    </h1>
+
+    <hr class="bp-form-card__divider" />
+
+    @if (loadError()) {
+      <div class="bp-form-card__alert">
+        <app-alert-banner
+          type="error"
+          title="Producto no disponible"
+          [message]="loadError()!"
+          [dismissible]="false"
+        />
+      </div>
+    } @else if (loadingProduct()) {
+      <div class="bp-form-card__loading" role="status" aria-live="polite">
+        Cargando datos del producto...
+      </div>
+    } @else {
+      <form
+        class="bp-form"
+        [formGroup]="productForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+        <div class="bp-form__grid">
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-id">ID</label>
+            <input
+              id="product-id"
+              type="text"
+              class="bp-field__input"
+              [class.bp-field__input--error]="hasFieldError('id')"
+              [class.bp-field__input--disabled]="isEditMode()"
+              formControlName="id"
+              placeholder="Ej. trj-crd"
+              autocomplete="off"
+              (blur)="onFieldBlur('id')"
+            />
+            @if (isIdChecking()) {
+              <span class="bp-field__hint">Validando disponibilidad del ID...</span>
+            } @else if (getFieldError('id'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-name">Nombre</label>
+            <input
+              id="product-name"
+              type="text"
+              class="bp-field__input"
+              [class.bp-field__input--error]="hasFieldError('name')"
+              formControlName="name"
+              placeholder="Ej. Tarjeta Crédito"
+              (blur)="onFieldBlur('name')"
+            />
+            @if (getFieldError('name'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-description">Descripción</label>
+            <input
+              id="product-description"
+              type="text"
+              class="bp-field__input"
+              [class.bp-field__input--error]="hasFieldError('description')"
+              formControlName="description"
+              placeholder="Descripción detallada del producto"
+              (blur)="onFieldBlur('description')"
+            />
+            @if (getFieldError('description'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-logo">Logo</label>
+            <input
+              id="product-logo"
+              type="url"
+              class="bp-field__input"
+              [class.bp-field__input--error]="hasFieldError('logo')"
+              formControlName="logo"
+              placeholder="https://www.visa.com.ec/..."
+              (blur)="onFieldBlur('logo')"
+            />
+            @if (getFieldError('logo'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-date-release">Fecha Liberación</label>
+            <input
+              id="product-date-release"
+              type="date"
+              class="bp-field__input"
+              [class.bp-field__input--error]="hasFieldError('date_release')"
+              formControlName="date_release"
+              [attr.min]="todayIso"
+              (blur)="onFieldBlur('date_release')"
+            />
+            @if (getFieldError('date_release'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+
+          <div class="bp-field">
+            <label class="bp-field__label" for="product-date-revision">Fecha Revisión</label>
+            <input
+              id="product-date-revision"
+              type="date"
+              class="bp-field__input bp-field__input--disabled"
+              formControlName="date_revision"
+            />
+            @if (getFieldError('date_revision'); as errorMsg) {
+              <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="bp-form__actions">
+          <button
+            type="button"
+            class="bp-btn bp-btn--secondary bp-form__btn"
+            [disabled]="state.submitting()"
+            (click)="onReset()"
+          >
+            Reiniciar
+          </button>
+          <button
+            type="submit"
+            class="bp-btn bp-btn--primary bp-form__btn"
+            [disabled]="isSubmitDisabled()"
+          >
+            {{ state.submitting() ? 'Enviando...' : 'Enviar' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</section>

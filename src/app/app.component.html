@@ -1,0 +1,16 @@
+<app-header />
+
+<main class="bp-main">
+  @if (notifications.notification(); as toast) {
+    <div class="bp-main__toast">
+      <app-alert-banner
+        [type]="toast.type"
+        [title]="toast.title ?? ''"
+        [message]="toast.message"
+        (dismissed)="notifications.clear()"
+      />
+    </div>
+  }
+
+  <router-outlet />
+</main>

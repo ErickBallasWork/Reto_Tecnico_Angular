@@ -1,0 +1,114 @@
+:root {
+  --bp-bg-page: #F4F6F9;
+  --bp-bg-surface: #FFFFFF;
+  --bp-bg-subtle: #F9FAFC;
+
+  --bp-yellow: #FFDD00;
+  --bp-yellow-hover: #F2D000;
+  --bp-yellow-disabled: #FFF3A1;
+
+  --bp-navy: #0F265C;
+  --bp-navy-hover: #17347A;
+  --bp-text-primary: #1D2939;
+  --bp-text-secondary: #475467;
+  --bp-text-muted: #667085;
+  --bp-text-disabled: #8C95A6;
+
+  --bp-btn-secondary-bg: #EAECF0;
+  --bp-btn-secondary-hover: #DCE0E7;
+
+  --bp-border: #DFE3E8;
+  --bp-border-focus: #0F265C;
+  --bp-error: #D32F2F;
+  --bp-error-bg: #FEF2F2;
+  --bp-error-border: #FECACA;
+  --bp-success: #166534;
+  --bp-success-bg: #F0FDF4;
+  --bp-success-border: #BBF7D0;
+
+  --bp-avatar-bg: #9AA7BC;
+
+  --bp-font-family: 'Inter', 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+  --bp-radius-sm: 4px;
+  --bp-radius-md: 6px;
+  --bp-radius-lg: 8px;
+  --bp-shadow-card: 0 2px 8px rgba(15, 38, 92, 0.06);
+  --bp-shadow-dropdown: 0 8px 24px rgba(15, 38, 92, 0.14);
+  --bp-shadow-modal: 0 20px 40px rgba(15, 38, 92, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bp-bg-page);
+  color: var(--bp-text-primary);
+  font-family: var(--bp-font-family);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.bp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: var(--bp-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--bp-navy);
+    outline-offset: 2px;
+  }
+
+  &--primary {
+    background-color: var(--bp-yellow);
+    color: var(--bp-navy);
+
+    &:hover:not(:disabled) {
+      background-color: var(--bp-yellow-hover);
+    }
+
+    &:disabled {
+      background-color: var(--bp-yellow-disabled);
+      color: var(--bp-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  &--secondary {
+    background-color: var(--bp-btn-secondary-bg);
+    color: var(--bp-navy);
+
+    &:hover:not(:disabled) {
+      background-color: var(--bp-btn-secondary-hover);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}

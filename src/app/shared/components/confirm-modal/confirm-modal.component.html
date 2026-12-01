@@ -1,0 +1,38 @@
+@if (isOpen()) {
+  <div
+    class="bp-modal__backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-message"
+    (click)="onBackdropClick()"
+  >
+    <div class="bp-modal__dialog" (click)="$event.stopPropagation()">
+      <div class="bp-modal__body">
+        <p id="confirm-modal-message" class="bp-modal__message">
+          ¿Estás seguro de eliminar el producto {{ productName() }}?
+        </p>
+      </div>
+
+      <hr class="bp-modal__divider" />
+
+      <div class="bp-modal__footer">
+        <button
+          type="button"
+          class="bp-btn bp-btn--secondary bp-modal__btn"
+          [disabled]="isProcessing()"
+          (click)="onCancel()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="bp-btn bp-btn--primary bp-modal__btn"
+          [disabled]="isProcessing()"
+          (click)="onConfirm()"
+        >
+          {{ isProcessing() ? 'Eliminando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
