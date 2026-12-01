@@ -12,13 +12,13 @@ import {
   getTodayLocalIsoDate,
   normalizeToIsoDate,
 } from '../../shared/utils/date.util';
+import {
+  isSafeTextInput,
+  isValidProductIdFormat,
+  validateLogoUrlSecurity,
+} from '../../shared/validators/security.validators';
 import { API_ENDPOINTS, API_HEADERS, MOCK_API_CONFIG } from '../constants/api.constants';
 import { FinancialProduct } from '../models/financial-product.model';
-
-function createSeedLogoSvg(initials: string, bgHex: string, fgHex: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="${bgHex}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="26" font-weight="700" fill="${fgHex}">${initials}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
 
 export function buildSeedProducts(): FinancialProduct[] {
   const today = getTodayLocalIsoDate();
@@ -35,7 +35,7 @@ export function buildSeedProducts(): FinancialProduct[] {
       name: 'Tarjetas de Crédito Visa Signature',
       description:
         'Tarjeta premium con acceso ilimitado a salas VIP internacionales, acumulación de millas y seguros de viaje.',
-      logo: createSeedLogoSvg('VS', '#0F265C', '#FFDD00'),
+      logo: '/logos/visa-signature.svg',
       date_release: rel1,
       date_revision: addOneYearToIsoDate(rel1),
     },
@@ -44,7 +44,7 @@ export function buildSeedProducts(): FinancialProduct[] {
       name: 'Cuenta Ahorros Flexible',
       description:
         'Cuenta de ahorros 100% digital sin monto mínimo de apertura con rentabilidad escalonada y retiros sin costo.',
-      logo: createSeedLogoSvg('AF', '#FFDD00', '#0F265C'),
+      logo: '/logos/ahorros-flexible.svg',
       date_release: rel2,
       date_revision: addOneYearToIsoDate(rel2),
     },
@@ -53,7 +53,7 @@ export function buildSeedProducts(): FinancialProduct[] {
       name: 'Crédito Hipotecario',
       description:
         'Financiamiento para vivienda nueva o usada con tasa preferencial fija y plazos flexibles de hasta 20 años.',
-      logo: createSeedLogoSvg('CH', '#1B3A7A', '#FFFFFF'),
+      logo: '/logos/credito-hipotecario.svg',
       date_release: rel3,
       date_revision: addOneYearToIsoDate(rel3),
     },
@@ -62,7 +62,7 @@ export function buildSeedProducts(): FinancialProduct[] {
       name: 'Inversiones Plazo Fijo',
       description:
         'Depósito a plazo fijo con tasa garantizada desde 31 días, respaldo sólido y opción de renovación automática.',
-      logo: createSeedLogoSvg('PF', '#0B4F6C', '#FFDD00'),
+      logo: '/logos/plazo-fijo.svg',
       date_release: rel4,
       date_revision: addOneYearToIsoDate(rel4),
     },
@@ -71,7 +71,7 @@ export function buildSeedProducts(): FinancialProduct[] {
       name: 'Cuenta Corriente Empresarial',
       description:
         'Solución integral de liquidez corporativa con pagos masivos, recaudación en línea y banca empresarial.',
-      logo: createSeedLogoSvg('CE', '#223C73', '#FFDD00'),
+      logo: '/logos/cuenta-empresarial.svg',
       date_release: rel5,
       date_revision: addOneYearToIsoDate(rel5),
     },
@@ -173,6 +173,23 @@ function hasRequiredProductFields(body: unknown): body is FinancialProduct {
   );
 }
 
+function validateProductSecurity(product: FinancialProduct): string | null {
+  if (!isValidProductIdFormat(product.id)) {
+    return 'Invalid product ID format. Expected prefix-code (3-10 chars, e.g. bp-crd-01).';
+  }
+  if (
+    !isSafeTextInput(product.id) ||
+    !isSafeTextInput(product.name) ||
+    !isSafeTextInput(product.description)
+  ) {
+    return 'Unsafe characters or injection pattern detected in payload.';
+  }
+  if (validateLogoUrlSecurity(product.logo) !== 'ok') {
+    return 'Invalid or potentially malicious logo URL.';
+  }
+  return null;
+}
+
 function extractQueryParam(req: HttpRequest<unknown>, name: string): string {
   const fromHttpParams = req.params.get(name)?.trim();
   if (fromHttpParams) {
@@ -237,6 +254,11 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
           date_revision: normalizeToIsoDate(req.body.date_revision),
         };
 
+        const securityError = validateProductSecurity(payload);
+        if (securityError) {
+          return throwError(() => createErrorResponse(req, 400, securityError));
+        }
+
         const products = loadProductsFromStorage();
         if (products.some((item) => item.id === payload.id)) {
           return throwError(() =>
@@ -270,6 +292,11 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
           date_release: normalizeToIsoDate(req.body.date_release),
           date_revision: normalizeToIsoDate(req.body.date_revision),
         };
+
+        const securityError = validateProductSecurity(payload);
+        if (securityError) {
+          return throwError(() => createErrorResponse(req, 400, securityError));
+        }
 
         const products = loadProductsFromStorage();
         const existingIndex = products.findIndex((item) => item.id === payload.id);

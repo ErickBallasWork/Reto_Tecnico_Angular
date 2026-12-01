@@ -2,11 +2,12 @@ import { AbstractControl, AsyncValidatorFn, ValidationErrors } from '@angular/fo
 import { Observable, of, timer } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { ProductRepository } from '../../core/repositories/product.repository';
+import { isValidProductIdFormat } from './security.validators';
 
 /**
  * AsyncValidator that verifies against the repository whether a product ID already exists.
  * Uses a 400ms debounce window before issuing the verification request.
- * API contract: GET /bp/products/verification?id={id} -> true = exists (invalid), false = available (valid).
+ * Skips remote verification if the ID is disabled or fails the required ID format.
  */
 export function productIdExistsValidator(
   productRepository: ProductRepository,
@@ -18,7 +19,7 @@ export function productIdExistsValidator(
     }
 
     const value = typeof control.value === 'string' ? control.value.trim() : '';
-    if (!value || value.length < 3 || value.length > 10) {
+    if (!isValidProductIdFormat(value)) {
       return of(null);
     }
 

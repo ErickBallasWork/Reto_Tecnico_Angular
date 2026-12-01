@@ -10,11 +10,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,6 +29,12 @@ import {
   revisionDateMatchValidator,
 } from '../../../../shared/validators/date.validators';
 import { productIdExistsValidator } from '../../../../shared/validators/product-id.validator';
+import {
+  noSqlInjectionValidator,
+  productIdFormatValidator,
+  safeLogoUrlValidator,
+  validateLogoUrlSecurity,
+} from '../../../../shared/validators/security.validators';
 import { ProductStateService } from '../../services/product-state.service';
 
 type FormFieldName =
@@ -41,35 +44,6 @@ type FormFieldName =
   | 'logo'
   | 'date_release'
   | 'date_revision';
-
-function validLogoUrlValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const raw = (control.value as string | null | undefined) ?? '';
-    const trimmed = raw.trim();
-
-    if (raw.length > 0 && trimmed.length === 0) {
-      return { required: true };
-    }
-
-    if (trimmed.length === 0) {
-      return null;
-    }
-
-    if (trimmed.startsWith('data:image/')) {
-      return null;
-    }
-
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return null;
-      }
-      return { invalidLogoUrl: true };
-    } catch {
-      return { invalidLogoUrl: true };
-    }
-  };
-}
 
 @Component({
   selector: 'app-product-form',
@@ -92,6 +66,7 @@ export class ProductFormComponent implements OnInit {
   readonly isEditMode = signal(false);
   readonly loadingProduct = signal(false);
   readonly loadError = signal<string | null>(null);
+  readonly previewLoadFailed = signal(false);
   private readonly uiTick = signal(0);
   private initialEditValue: FinancialProduct | null = null;
 
@@ -99,18 +74,41 @@ export class ProductFormComponent implements OnInit {
     {
       id: [
         '',
-        [Validators.required, Validators.minLength(3), Validators.maxLength(10)],
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(10),
+          productIdFormatValidator(),
+          noSqlInjectionValidator(),
+        ],
         [productIdExistsValidator(this.productRepository)],
       ],
       name: [
         '',
-        [Validators.required, Validators.minLength(5), Validators.maxLength(100)],
+        [
+          Validators.required,
+          Validators.minLength(5),
+          Validators.maxLength(100),
+          noSqlInjectionValidator(),
+        ],
       ],
       description: [
         '',
-        [Validators.required, Validators.minLength(10), Validators.maxLength(200)],
+        [
+          Validators.required,
+          Validators.minLength(10),
+          Validators.maxLength(200),
+          noSqlInjectionValidator(),
+        ],
       ],
-      logo: ['', [Validators.required, validLogoUrlValidator()]],
+      logo: [
+        '',
+        [
+          Validators.required,
+          safeLogoUrlValidator(),
+          noSqlInjectionValidator(),
+        ],
+      ],
       date_release: ['', [Validators.required, minTodayDateValidator()]],
       date_revision: [{ value: '', disabled: true }, [Validators.required]],
     },
@@ -141,8 +139,19 @@ export class ProductFormComponent implements OnInit {
     return !this.isEditMode() && this.productForm.controls.id.pending;
   });
 
+  readonly safePreviewLogoUrl = computed(() => {
+    this.formEvents();
+    this.uiTick();
+    const raw = this.productForm.controls.logo.value.trim();
+    if (!raw || this.previewLoadFailed()) {
+      return null;
+    }
+    return validateLogoUrlSecurity(raw) === 'ok' ? raw : null;
+  });
+
   ngOnInit(): void {
     this.setupReleaseDateListener();
+    this.setupLogoPreviewResetListener();
 
     const productId = this.route.snapshot.paramMap.get('id');
     if (productId) {
@@ -189,6 +198,9 @@ export class ProductFormComponent implements OnInit {
     if (errors['required']) {
       return 'Este campo es requerido!';
     }
+    if (errors['unsafeInput']) {
+      return 'El texto contiene patrones o caracteres no permitidos por seguridad.';
+    }
     if (errors['idNotAvailable']) {
       return 'ID no válido!';
     }
@@ -200,8 +212,14 @@ export class ProductFormComponent implements OnInit {
       const req = (errors['maxlength'] as { requiredLength: number }).requiredLength;
       return `No debe superar los ${req} caracteres`;
     }
+    if (errors['idFormat']) {
+      return 'Formato requerido: prefijo-código (ej. bp-crd-01 o trj-crd)';
+    }
+    if (errors['unsafeLogoUrl']) {
+      return 'URL bloqueada por seguridad: usa solo https:// público o imagen base64 segura.';
+    }
     if (errors['invalidLogoUrl']) {
-      return 'Ingresa una URL válida (ej. https://...)';
+      return 'Ingresa una URL HTTPS válida (ej. https://www.visa.com.ec/logo.png)';
     }
     if (errors['minToday']) {
       return 'La fecha debe ser igual o mayor a hoy';
@@ -214,6 +232,8 @@ export class ProductFormComponent implements OnInit {
   }
 
   onReset(): void {
+    this.previewLoadFailed.set(false);
+
     if (this.isEditMode() && this.initialEditValue) {
       this.applyProductToForm(this.initialEditValue);
       this.productForm.markAsPristine();
@@ -276,6 +296,14 @@ export class ProductFormComponent implements OnInit {
         });
         this.productForm.updateValueAndValidity({ emitEvent: false });
         this.bumpUiState();
+      });
+  }
+
+  private setupLogoPreviewResetListener(): void {
+    this.productForm.controls.logo.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.previewLoadFailed.set(false);
       });
   }
 

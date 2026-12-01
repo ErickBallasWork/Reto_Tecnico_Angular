@@ -88,6 +88,26 @@ describe('mockApiInterceptor', () => {
       firstValueFrom(
         http.post(
           `${environment.apiUrl}/bp/products`,
+          { ...newProduct, id: 'sdasdsadsa' },
+          { headers }
+        )
+      )
+    ).rejects.toMatchObject({ status: 400 });
+
+    await expect(
+      firstValueFrom(
+        http.post(
+          `${environment.apiUrl}/bp/products`,
+          { ...newProduct, logo: 'javascript:alert(1)' },
+          { headers }
+        )
+      )
+    ).rejects.toMatchObject({ status: 400 });
+
+    await expect(
+      firstValueFrom(
+        http.post(
+          `${environment.apiUrl}/bp/products`,
           { ...newProduct, id: 'bp-vsig-01' },
           { headers }
         )
@@ -134,7 +154,7 @@ describe('mockApiInterceptor', () => {
       firstValueFrom(
         http.put(
           `${environment.apiUrl}/bp/products`,
-          { ...newProduct, id: 'bp-missing' },
+          { ...newProduct, id: 'bp-miss-99' },
           { headers }
         )
       )

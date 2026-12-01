@@ -1,12 +1,33 @@
 <header class="bp-header">
-  <a class="bp-header__brand" routerLink="/products" aria-label="Banco Pichincha - Ir al listado de productos">
-    <span class="bp-header__isotipo" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="28" height="28" rx="4" fill="#FFDD00" />
-        <path d="M18 0H28V10L18 0Z" fill="#0F265C" />
-        <path d="M6 19.5V8.5H13.5C16.2 8.5 18 10 18 12.4C18 14.8 16.2 16.3 13.5 16.3H9.2V19.5H6ZM9.2 13.7H13C14.2 13.7 14.9 13.2 14.9 12.4C14.9 11.6 14.2 11.1 13 11.1H9.2V13.7Z" fill="#0F265C" />
-      </svg>
-    </span>
-    <span class="bp-header__title">BANCO PICHINCHA</span>
-  </a>
+  <div class="bp-header__inner">
+    <div class="bp-header__spacer" aria-hidden="true"></div>
+
+    <a class="bp-header__brand" routerLink="/products" aria-label="Banco Pichincha - Ir al listado de productos">
+      <span class="bp-header__isotipo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="4" fill="#FFDD00" />
+          <path d="M18 0H28V10L18 0Z" fill="#0F265C" />
+          <path d="M6 19.5V8.5H13.5C16.2 8.5 18 10 18 12.4C18 14.8 16.2 16.3 13.5 16.3H9.2V19.5H6ZM9.2 13.7H13C14.2 13.7 14.9 13.2 14.9 12.4C14.9 11.6 14.2 11.1 13 11.1H9.2V13.7Z" fill="#0F265C" />
+        </svg>
+      </span>
+      <span class="bp-header__title">BANCO PICHINCHA</span>
+    </a>
+
+    <nav class="bp-header__nav" aria-label="Navegación principal">
+      <a
+        routerLink="/products"
+        routerLinkActive="bp-header__link--active"
+        class="bp-header__link"
+      >
+        Catálogo
+      </a>
+      <a
+        routerLink="/api-docs"
+        routerLinkActive="bp-header__link--active"
+        class="bp-header__link"
+      >
+        API Docs (Swagger)
+      </a>
+    </nav>
+  </div>
 </header>

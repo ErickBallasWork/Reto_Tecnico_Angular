@@ -1,0 +1,163 @@
+<section class="bp-swagger" aria-labelledby="swagger-title">
+  <div class="bp-swagger__topbar">
+    <div>
+      <a routerLink="/products" class="bp-swagger__back">← Volver al catálogo</a>
+      <h1 id="swagger-title" class="bp-swagger__title">
+        Swagger / OpenAPI 3.0.3 — Productos Financieros
+      </h1>
+      <p class="bp-swagger__subtitle">
+        Base URL local: <code>{{ baseUrl }}</code> · Simulador HTTP activo con validación de
+        <code>authorId</code> y reglas de seguridad.
+      </p>
+    </div>
+
+    <div class="bp-swagger__topbar-actions">
+      <a
+        href="/openapi.json"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bp-btn bp-btn--secondary"
+      >
+        Ver openapi.json
+      </a>
+    </div>
+  </div>
+
+  <div class="bp-swagger__auth-card">
+    <label class="bp-swagger__auth-label" for="swagger-author-id">
+      Header global <code>authorId</code> para pruebas:
+    </label>
+    <input
+      id="swagger-author-id"
+      type="text"
+      class="bp-swagger__auth-input"
+      [ngModel]="authorId()"
+      (ngModelChange)="authorId.set($event)"
+      placeholder="bp-officer-2026"
+    />
+  </div>
+
+  <div class="bp-swagger__endpoints">
+    @for (ep of endpoints; track ep.id) {
+      <article
+        class="bp-op"
+        [class.bp-op--get]="ep.method === 'GET'"
+        [class.bp-op--post]="ep.method === 'POST'"
+        [class.bp-op--put]="ep.method === 'PUT'"
+        [class.bp-op--delete]="ep.method === 'DELETE'"
+      >
+        <button
+          type="button"
+          class="bp-op__header"
+          [attr.aria-expanded]="!!expandedIds()[ep.id]"
+          (click)="toggleEndpoint(ep.id)"
+        >
+          <span class="bp-op__method">{{ ep.method }}</span>
+          <code class="bp-op__path">{{ ep.path }}</code>
+          <span class="bp-op__summary">{{ ep.summary }}</span>
+          <span class="bp-op__chevron" aria-hidden="true">
+            {{ expandedIds()[ep.id] ? '▲' : '▼' }}
+          </span>
+        </button>
+
+        @if (expandedIds()[ep.id]) {
+          <div class="bp-op__body">
+            <p class="bp-op__desc">{{ ep.description }}</p>
+
+            @if (ep.queryParamName) {
+              <div class="bp-op__section">
+                <label class="bp-op__label" [for]="'query-' + ep.id">
+                  Query Param <code>{{ ep.queryParamName }}</code>
+                </label>
+                <input
+                  [id]="'query-' + ep.id"
+                  type="text"
+                  class="bp-op__input"
+                  [ngModel]="queryValues()[ep.id]"
+                  (ngModelChange)="updateQueryValue(ep.id, $event)"
+                />
+              </div>
+            }
+
+            @if (ep.hasRequestBody) {
+              <div class="bp-op__section">
+                <label class="bp-op__label" [for]="'body-' + ep.id">
+                  Request Body (<code>application/json</code>)
+                </label>
+                <textarea
+                  [id]="'body-' + ep.id"
+                  rows="8"
+                  class="bp-op__textarea"
+                  [ngModel]="bodyValues()[ep.id]"
+                  (ngModelChange)="updateBodyValue(ep.id, $event)"
+                ></textarea>
+              </div>
+            }
+
+            <div class="bp-op__actions">
+              <button
+                type="button"
+                class="bp-btn bp-btn--primary"
+                [disabled]="executingId() === ep.id"
+                (click)="executeEndpoint(ep)"
+              >
+                {{ executingId() === ep.id ? 'Ejecutando...' : 'Probar petición' }}
+              </button>
+            </div>
+
+            @if (results()[ep.id]; as res) {
+              <div
+                class="bp-op__response"
+                [class.bp-op__response--error]="res.isError"
+              >
+                <div class="bp-op__response-meta">
+                  <strong>{{ res.status }}</strong>
+                  <span>{{ res.durationMs }} ms</span>
+                </div>
+                <pre class="bp-op__pre">{{ res.body }}</pre>
+              </div>
+            }
+
+            <div class="bp-op__section">
+              <h3 class="bp-op__subtitle">Respuestas documentadas</h3>
+              <ul class="bp-op__responses-list">
+                @for (item of ep.responses; track item.code) {
+                  <li>
+                    <code class="bp-op__code">{{ item.code }}</code>
+                    <span>{{ item.description }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </article>
+    }
+  </div>
+
+  <section class="bp-swagger__schema-card" aria-labelledby="schema-title">
+    <h2 id="schema-title" class="bp-swagger__schema-title">
+      Esquema: <code>FinancialProduct</code>
+    </h2>
+    <div class="bp-swagger__schema-table-wrap">
+      <table class="bp-swagger__schema-table">
+        <thead>
+          <tr>
+            <th>Campo</th>
+            <th>Tipo</th>
+            <th>Reglas de Validación y Seguridad</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (field of schemaFields; track field.name) {
+            <tr>
+              <td><code>{{ field.name }}</code></td>
+              <td>{{ field.type }}</td>
+              <td>{{ field.rules }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

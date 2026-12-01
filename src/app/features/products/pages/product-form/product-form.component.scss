@@ -137,6 +137,21 @@
     color: var(--bp-text-muted);
     line-height: 1.35;
   }
+
+  &__logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__logo-preview {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--bp-border);
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 680px) {

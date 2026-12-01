@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FinancialProduct } from '../../../../core/models/financial-product.model';
 import { AlertBannerComponent } from '../../../../shared/components/alert-banner/alert-banner.component';
@@ -7,6 +14,14 @@ import { DropdownMenuComponent } from '../../../../shared/components/dropdown-me
 import { TableSkeletonComponent } from '../../../../shared/components/table-skeleton/table-skeleton.component';
 import { formatDisplayDate } from '../../../../shared/utils/date.util';
 import { ProductStateService } from '../../services/product-state.service';
+
+interface TooltipOverlay {
+  id: string;
+  text: string;
+  top: number;
+  left: number;
+  placement: 'top' | 'bottom';
+}
 
 @Component({
   selector: 'app-product-list',
@@ -28,6 +43,7 @@ export class ProductListComponent implements OnInit {
   readonly pageSizeOptions = [5, 10, 20] as const;
   readonly failedLogos = signal<Record<string, boolean>>({});
   readonly productToDelete = signal<FinancialProduct | null>(null);
+  readonly activeTooltip = signal<TooltipOverlay | null>(null);
 
   ngOnInit(): void {
     this.state.loadProducts();
@@ -69,6 +85,66 @@ export class ProductListComponent implements OnInit {
 
   onLogoError(productId: string): void {
     this.failedLogos.update((current) => ({ ...current, [productId]: true }));
+  }
+
+  showTooltip(id: string, text: string, event: Event): void {
+    const target = event.currentTarget as HTMLElement | null;
+    if (!target) {
+      return;
+    }
+
+    const rect = target.getBoundingClientRect();
+    const tooltipWidth = 240;
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const halfWidth = tooltipWidth / 2;
+
+    const centeredLeft = rect.left + rect.width / 2;
+    const clampedLeft = Math.max(
+      halfWidth + 12,
+      Math.min(viewportWidth - halfWidth - 12, centeredLeft)
+    );
+
+    const openBelow = rect.top < 110;
+    const top = openBelow ? rect.bottom + 8 : rect.top - 8;
+
+    this.activeTooltip.set({
+      id,
+      text,
+      top,
+      left: clampedLeft,
+      placement: openBelow ? 'bottom' : 'top',
+    });
+  }
+
+  toggleTooltip(id: string, text: string, event: Event): void {
+    event.stopPropagation();
+    if (this.activeTooltip()?.id === id) {
+      this.hideTooltip();
+      return;
+    }
+    this.showTooltip(id, text, event);
+  }
+
+  hideTooltip(): void {
+    if (this.activeTooltip() !== null) {
+      this.activeTooltip.set(null);
+    }
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.hideTooltip();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.hideTooltip();
+  }
+
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  onViewportChange(): void {
+    this.hideTooltip();
   }
 
   onProductAction(action: string, product: FinancialProduct): void {

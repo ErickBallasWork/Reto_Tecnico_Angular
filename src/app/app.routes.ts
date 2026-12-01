@@ -12,6 +12,13 @@ export const routes: Routes = [
       import('./features/products/products.routes').then((m) => m.PRODUCTS_ROUTES),
   },
   {
+    path: 'api-docs',
+    loadComponent: () =>
+      import('./features/api-docs/api-docs.component').then(
+        (m) => m.ApiDocsComponent
+      ),
+  },
+  {
     path: '**',
     redirectTo: 'products',
   },

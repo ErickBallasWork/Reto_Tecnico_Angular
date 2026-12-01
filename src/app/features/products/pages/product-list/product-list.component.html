@@ -44,43 +44,52 @@
               <th class="bp-table__th" scope="col">
                 <span class="bp-table__header-label">
                   Descripción
-                  <span
+                  <button
+                    type="button"
                     class="bp-info-badge"
-                    tabindex="0"
-                    role="img"
                     aria-label="Información sobre descripción del producto"
-                    data-tooltip="Resumen comercial de las características del producto financiero."
+                    (mouseenter)="showTooltip('desc', 'Resumen comercial de las características del producto financiero.', $event)"
+                    (mouseleave)="hideTooltip()"
+                    (focus)="showTooltip('desc', 'Resumen comercial de las características del producto financiero.', $event)"
+                    (blur)="hideTooltip()"
+                    (click)="toggleTooltip('desc', 'Resumen comercial de las características del producto financiero.', $event)"
                   >
                     i
-                  </span>
+                  </button>
                 </span>
               </th>
               <th class="bp-table__th" scope="col">
                 <span class="bp-table__header-label">
                   Fecha de liberación
-                  <span
+                  <button
+                    type="button"
                     class="bp-info-badge"
-                    tabindex="0"
-                    role="img"
                     aria-label="Información sobre fecha de liberación"
-                    data-tooltip="Fecha a partir de la cual el producto está disponible para los clientes."
+                    (mouseenter)="showTooltip('release', 'Fecha a partir de la cual el producto está disponible para los clientes.', $event)"
+                    (mouseleave)="hideTooltip()"
+                    (focus)="showTooltip('release', 'Fecha a partir de la cual el producto está disponible para los clientes.', $event)"
+                    (blur)="hideTooltip()"
+                    (click)="toggleTooltip('release', 'Fecha a partir de la cual el producto está disponible para los clientes.', $event)"
                   >
                     i
-                  </span>
+                  </button>
                 </span>
               </th>
               <th class="bp-table__th" scope="col">
                 <span class="bp-table__header-label">
                   Fecha de reestructuración
-                  <span
+                  <button
+                    type="button"
                     class="bp-info-badge"
-                    tabindex="0"
-                    role="img"
                     aria-label="Información sobre fecha de reestructuración"
-                    data-tooltip="Fecha programada de revisión del producto (exactamente 1 año después de la liberación)."
+                    (mouseenter)="showTooltip('revision', 'Fecha programada de revisión del producto (exactamente 1 año después de la liberación).', $event)"
+                    (mouseleave)="hideTooltip()"
+                    (focus)="showTooltip('revision', 'Fecha programada de revisión del producto (exactamente 1 año después de la liberación).', $event)"
+                    (blur)="hideTooltip()"
+                    (click)="toggleTooltip('revision', 'Fecha programada de revisión del producto (exactamente 1 año después de la liberación).', $event)"
                   >
                     i
-                  </span>
+                  </button>
                 </span>
               </th>
               <th class="bp-table__th bp-table__th--actions" scope="col">
@@ -158,6 +167,18 @@
       </div>
     }
   </div>
+
+  @if (activeTooltip(); as tooltip) {
+    <div
+      class="bp-tooltip"
+      [class.bp-tooltip--bottom]="tooltip.placement === 'bottom'"
+      role="tooltip"
+      [style.top.px]="tooltip.top"
+      [style.left.px]="tooltip.left"
+    >
+      {{ tooltip.text }}
+    </div>
+  }
 
   <app-confirm-modal
     [isOpen]="productToDelete() !== null"

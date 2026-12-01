@@ -1,0 +1,271 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Banco Pichincha — API Productos Financieros",
+    "version": "1.0.0",
+    "description": "Especificación OpenAPI 3.0.3 para el catálogo de productos financieros. Todas las peticiones operan de forma local a través de HttpClient + mockApiInterceptor con validación de header authorId, formato estricto de ID, sanitización anti-SQLi/XSS y verificación segura de URLs de logos."
+  },
+  "servers": [
+    {
+      "url": "/ipf-msa-productosfinancieros",
+      "description": "Entorno Local Simulado (mockApiInterceptor + localStorage)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Productos Financieros",
+      "description": "Operaciones CRUD y verificación de disponibilidad de ID"
+    }
+  ],
+  "paths": {
+    "/bp/products": {
+      "get": {
+        "tags": ["Productos Financieros"],
+        "summary": "Listar todos los productos financieros",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AuthorIdHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Listado de productos financieros",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialProduct"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Header 'authorId' is missing"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Productos Financieros"],
+        "summary": "Registrar un nuevo producto financiero",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AuthorIdHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancialProduct"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Producto creado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialProduct"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Faltan campos obligatorios en la petición"
+          },
+          "400": {
+            "description": "Datos inválidos, ID duplicado, patrón inseguro o header 'authorId' faltante"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Productos Financieros"],
+        "summary": "Actualizar un producto financiero existente",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AuthorIdHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancialProduct"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Producto actualizado correctamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialProduct"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Faltan campos obligatorios en la petición"
+          },
+          "400": {
+            "description": "Payload inválido o header 'authorId' faltante"
+          },
+          "401": {
+            "description": "You must be the owner"
+          },
+          "404": {
+            "description": "Not product found with that id"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Productos Financieros"],
+        "summary": "Eliminar un producto financiero por ID",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AuthorIdHeader"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z]{2,4}-[a-zA-Z0-9]{1,6}(-[a-zA-Z0-9]{1,3})?$",
+              "example": "bp-vsig-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product successfully removed",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "Product successfully removed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Header 'authorId' faltante o parámetro 'id' inválido"
+          },
+          "401": {
+            "description": "You must be the owner"
+          },
+          "404": {
+            "description": "Not product found with that id"
+          }
+        }
+      }
+    },
+    "/bp/products/verification": {
+      "get": {
+        "tags": ["Productos Financieros"],
+        "summary": "Verificar si un ID de producto ya existe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "bp-vsig-01"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "true = el ID ya existe (inválido); false = el ID está disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "example": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "AuthorIdHeader": {
+        "name": "authorId",
+        "in": "header",
+        "required": true,
+        "description": "Identificador del oficial propietario del registro",
+        "schema": {
+          "type": "string",
+          "example": "bp-officer-2026"
+        }
+      }
+    },
+    "schemas": {
+      "FinancialProduct": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "logo",
+          "date_release",
+          "date_revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 10,
+            "pattern": "^[a-zA-Z]{2,4}-[a-zA-Z0-9]{1,6}(-[a-zA-Z0-9]{1,3})?$",
+            "description": "Identificador único con formato prefijo-código (3 a 10 caracteres)",
+            "example": "bp-crd-01"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 100,
+            "description": "Nombre comercial del producto",
+            "example": "Tarjeta Crédito Platinum"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200,
+            "description": "Descripción detallada del producto",
+            "example": "Tarjeta internacional con acumulación de millas y asistencias de viaje."
+          },
+          "logo": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL HTTPS pública válida o imagen base64 segura",
+            "example": "https://www.visa.com.ec/logo.png"
+          },
+          "date_release": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha de liberación YYYY-MM-DD (>= fecha actual)",
+            "example": "2026-12-01"
+          },
+          "date_revision": {
+            "type": "string",
+            "format": "date",
+            "description": "Fecha de revisión YYYY-MM-DD (exactamente +1 año respecto a date_release)",
+            "example": "2027-12-01"
+          }
+        }
+      }
+    }
+  }
+}

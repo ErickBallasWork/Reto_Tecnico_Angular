@@ -42,7 +42,7 @@
               [class.bp-field__input--error]="hasFieldError('id')"
               [class.bp-field__input--disabled]="isEditMode()"
               formControlName="id"
-              placeholder="Ej. trj-crd"
+              placeholder="Ej. bp-crd-01"
               autocomplete="off"
               (blur)="onFieldBlur('id')"
             />
@@ -50,6 +50,8 @@
               <span class="bp-field__hint">Validando disponibilidad del ID...</span>
             } @else if (getFieldError('id'); as errorMsg) {
               <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            } @else if (!isEditMode()) {
+              <span class="bp-field__hint">Formato: prefijo-código (ej. bp-crd-01, 3-10 caracteres)</span>
             }
           </div>
 
@@ -87,17 +89,31 @@
 
           <div class="bp-field">
             <label class="bp-field__label" for="product-logo">Logo</label>
-            <input
-              id="product-logo"
-              type="url"
-              class="bp-field__input"
-              [class.bp-field__input--error]="hasFieldError('logo')"
-              formControlName="logo"
-              placeholder="https://www.visa.com.ec/..."
-              (blur)="onFieldBlur('logo')"
-            />
+            <div class="bp-field__logo-row">
+              <input
+                id="product-logo"
+                type="url"
+                class="bp-field__input"
+                [class.bp-field__input--error]="hasFieldError('logo')"
+                formControlName="logo"
+                placeholder="https://www.visa.com.ec/logo.png"
+                (blur)="onFieldBlur('logo')"
+              />
+              @if (safePreviewLogoUrl(); as previewUrl) {
+                <img
+                  class="bp-field__logo-preview"
+                  [src]="previewUrl"
+                  alt="Vista previa del logo"
+                  width="40"
+                  height="40"
+                  (error)="previewLoadFailed.set(true)"
+                />
+              }
+            </div>
             @if (getFieldError('logo'); as errorMsg) {
               <span class="bp-field__error" role="alert">{{ errorMsg }}</span>
+            } @else {
+              <span class="bp-field__hint">Solo URLs HTTPS válidas o imágenes base64 seguras.</span>
             }
           </div>
 

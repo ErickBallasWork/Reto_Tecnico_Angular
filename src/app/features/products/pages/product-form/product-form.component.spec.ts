@@ -138,6 +138,32 @@ describe('ProductFormComponent', () => {
       expect(component.productForm.controls.name.value).toBe('');
       expect(component.getFieldError('name')).toBeNull();
     });
+
+    it('should reject invalid ID format, SQL injection, and malicious logo URLs', () => {
+      component.productForm.controls.id.setValue('sdasdsadsa');
+      component.onFieldBlur('id');
+      fixture.detectChanges();
+      expect(component.getFieldError('id')).toContain('Formato requerido');
+
+      component.productForm.controls.name.setValue("Producto '; DROP TABLE products; --");
+      component.onFieldBlur('name');
+      fixture.detectChanges();
+      expect(component.getFieldError('name')).toContain('seguridad');
+
+      component.productForm.controls.logo.setValue('javascript:alert(1)');
+      component.onFieldBlur('logo');
+      fixture.detectChanges();
+      expect(component.getFieldError('logo')).toContain('seguridad');
+
+      component.productForm.controls.logo.setValue('http://insecure-site.com/logo.png');
+      component.onFieldBlur('logo');
+      fixture.detectChanges();
+      expect(component.getFieldError('logo')).toContain('bloqueada por seguridad');
+
+      component.productForm.controls.logo.setValue('https://www.visa.com.ec/logo.png');
+      fixture.detectChanges();
+      expect(component.safePreviewLogoUrl()).toBe('https://www.visa.com.ec/logo.png');
+    });
   });
 
   describe('Edit Mode (F5)', () => {

@@ -137,4 +137,26 @@ describe('ProductListComponent', () => {
     fixture.detectChanges();
     expect(component.hasLogoImage(sampleProducts[0])).toBe(false);
   });
+
+  it('should render floating info tooltip outside table wrapper without clipping', () => {
+    fixture.detectChanges();
+    const infoButtons = fixture.nativeElement.querySelectorAll(
+      '.bp-info-badge'
+    ) as NodeListOf<HTMLButtonElement>;
+    expect(infoButtons).toHaveLength(3);
+
+    infoButtons[0].click();
+    fixture.detectChanges();
+
+    const tooltip = fixture.nativeElement.querySelector(
+      '.bp-tooltip[role="tooltip"]'
+    ) as HTMLElement;
+    expect(tooltip).not.toBeNull();
+    expect(tooltip.textContent).toContain('Resumen comercial');
+    expect(tooltip.closest('.bp-table-wrapper')).toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.bp-tooltip')).toBeNull();
+  });
 });
