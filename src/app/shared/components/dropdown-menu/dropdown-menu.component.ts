@@ -95,11 +95,15 @@ export class DropdownMenuComponent {
     const rect = button.getBoundingClientRect();
     const menuWidth = 152;
     const estimatedMenuHeight = this.items().length * 42 + 12;
+    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
 
     const openUpward = rect.bottom + estimatedMenuHeight > viewportHeight - 16;
     const top = openUpward ? Math.max(8, rect.top - estimatedMenuHeight) : rect.bottom + 4;
-    const left = Math.max(8, rect.right - menuWidth);
+    const left = Math.min(
+      viewportWidth - menuWidth - 8,
+      Math.max(8, rect.right - menuWidth)
+    );
 
     this.menuPosition.set({ top, left });
   }

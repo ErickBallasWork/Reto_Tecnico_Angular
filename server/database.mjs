@@ -119,7 +119,7 @@ export function createProductDatabase(
   const countRow = db.prepare('SELECT COUNT(*) AS total FROM products').get();
   if (countRow.total === 0) {
     const insertSeed = db.prepare(`
-      INSERT INTO products (id, name, description, logo, date_release, date_revision, author_id)
+      INSERT OR IGNORE INTO products (id, name, description, logo, date_release, date_revision, author_id)
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
 

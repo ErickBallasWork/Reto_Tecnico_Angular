@@ -1,5 +1,7 @@
 .bp-form-page {
+  width: 100%;
   max-width: 720px;
+  min-width: 0;
   margin: 0 auto;
   padding: 32px 24px 64px;
 
@@ -80,6 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 
   &__label {
     font-size: 13px;
@@ -89,6 +92,7 @@
 
   &__input {
     width: 100%;
+    min-width: 0;
     height: 44px;
     padding: 10px 12px;
     border: 1px solid var(--bp-border);
@@ -142,6 +146,11 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+
+    .bp-field__input {
+      flex: 1;
+    }
   }
 
   &__logo-preview {
@@ -177,10 +186,24 @@
     &__actions {
       gap: 12px;
       margin-top: 28px;
+      flex-wrap: wrap;
     }
 
     &__btn {
-      flex: 1;
+      flex: 1 1 120px;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .bp-form {
+    &__actions {
+      flex-direction: column-reverse;
+    }
+
+    &__btn {
+      width: 100%;
+      flex: none;
     }
   }
 }

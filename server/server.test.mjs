@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { after, before, describe, it } from 'node:test';
 import { createApiHandler } from './app.mjs';
@@ -201,5 +204,33 @@ describe('SQLite Backend API (server/app.mjs + server/database.mjs)', () => {
       headers: { authorId: 'owner-1' },
     });
     assert.equal(missingDelete.status, 404);
+  });
+
+  it('should seed idempotently on first boot without overwriting or duplicating on reopen', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'bp-sqlite-'));
+    const tempDbPath = join(tempDir, 'products.db');
+
+    try {
+      const db1 = createProductDatabase(tempDbPath);
+      const initial = db1.getAllProducts();
+      assert.equal(initial.length, 6);
+      assert.equal(db1.getProductOwner('bp-vsig-01'), 'bp-officer-2026');
+
+      db1.updateProduct({
+        ...initial[0],
+        name: 'Visa Signature Editada',
+      });
+      db1.deleteProduct('bp-micr-06');
+      db1.close();
+
+      const db2 = createProductDatabase(tempDbPath);
+      const reopened = db2.getAllProducts();
+      assert.equal(reopened.length, 5);
+      assert.equal(reopened[0].name, 'Visa Signature Editada');
+      assert.equal(db2.productExists('bp-micr-06'), false);
+      db2.close();
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 });

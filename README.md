@@ -31,8 +31,8 @@ Aplicación web desarrollada en **Angular 21 (Zoneless + Signals + Standalone Co
 │   │   └── environment.prod.ts
 ├── app/
 │   ├── core/
-│   │   ├── constants/              # Endpoints, headers y claves de almacenamiento
-│   │   ├── interceptors/           # authHeaderInterceptor, httpErrorInterceptor, mockApiInterceptor
+│   │   ├── constants/              # Endpoints y headers HTTP (API_ENDPOINTS, API_HEADERS)
+│   │   ├── interceptors/           # authHeaderInterceptor, httpErrorInterceptor
 │   │   ├── models/                 # FinancialProduct, ApiError
 │   │   ├── repositories/           # ProductRepository (clase abstracta / Puerto - DIP)
 │   │   └── services/               # NotificationService (estado global con Signals)
@@ -40,9 +40,10 @@ Aplicación web desarrollada en **Angular 21 (Zoneless + Signals + Standalone Co
 │   │   └── repositories/           # ProductHttpRepository (Adaptador HTTP concreto)
 │   ├── shared/
 │   │   ├── components/             # Header, DropdownMenu, ConfirmModal, TableSkeleton, AlertBanner
-│   │   ├── validators/             # productIdExistsValidator, minTodayDateValidator, revisionDateMatchValidator
+│   │   ├── validators/             # productIdExistsValidator, date.validators, security.validators
 │   │   └── utils/                  # date.util.ts (formateo y aritmética de fechas sin desfase UTC)
 │   └── features/
+│       ├── api-docs/               # Explorador interactivo Swagger / OpenAPI 3.0.3 (/api-docs)
 │       └── products/
 │           ├── services/           # ProductStateService (store reactivo con Signals)
 │           ├── pages/              # ProductListComponent, ProductFormComponent
@@ -108,7 +109,8 @@ npm run test:server
 
 La aplicación mantiene intacta la capa HTTP (`ProductHttpRepository` usando `HttpClient`) y persiste los datos en una base de datos real **SQLite** (`data/products.db`) mediante el módulo nativo `node:sqlite` de Node 22+:
 
+- **Base de datos SQLite en disco:** al iniciar `npm start` o `npm run start:api`, `server/database.mjs` crea automáticamente la carpeta `data/` y el archivo `data/products.db` (modo WAL) sembrando los 6 productos financieros iniciales de Banco Pichincha si la tabla `products` está vacía.
 - **Inmunidad a SQL Injection:** todas las consultas en `server/database.mjs` usan **sentencias preparadas (`db.prepare(...).run/get/all` con marcadores `?`)**, complementadas por `noSqlInjectionValidator` en frontend y backend.
 - **Formato estricto de ID:** `^[a-zA-Z]{2,4}-[a-zA-Z0-9]{1,6}(-[a-zA-Z0-9]{1,3})?$` (ej. `bp-crd-01`).
 - **URLs seguras en Logo:** `safeLogoUrlValidator` restringe a `https://` público, imágenes raster `base64` o assets locales `/logos/*`, bloqueando `javascript:`, `data:text/html`, `data:image/svg+xml`, credenciales embebidas e IPs privadas.
-- **Fallback sin servidor:** si en algún entorno estático deseas operar sin Node, cambia `useMockApi: true` en `environment.ts` para activar `mockApiInterceptor` con `localStorage`.
+- **Contrato HTTP REST:** `GET /bp/products`, `POST /bp/products`, `PUT /bp/products`, `DELETE /bp/products?id={id}` y `GET /bp/products/verification?id={id}` con validación de header `authorId` (`400`), ownership (`401`), no encontrado (`404`) y campos incompletos (`206`).

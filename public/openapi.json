@@ -3,7 +3,7 @@
   "info": {
     "title": "Banco Pichincha — API Productos Financieros",
     "version": "1.0.0",
-    "description": "Especificación OpenAPI 3.0.3 para el catálogo de productos financieros. Todas las peticiones operan de forma local a través de HttpClient + mockApiInterceptor con validación de header authorId, formato estricto de ID, sanitización anti-SQLi/XSS y verificación segura de URLs de logos."
+    "description": "Especificación OpenAPI 3.0.3 para el catálogo de productos financieros. Todas las peticiones operan directamente contra el backend local en Node + SQLite (data/products.db) mediante sentencias preparadas, validación de header authorId, formato estricto de ID, sanitización anti-SQLi/XSS y verificación segura de URLs de logos."
   },
   "servers": [
     {

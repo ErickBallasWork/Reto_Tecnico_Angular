@@ -1,7 +1,11 @@
 .bp-main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: calc(100vh - 72px);
 
   &__toast {
+    width: 100%;
     max-width: 1120px;
     margin: 16px auto 0;
     padding: 0 24px;

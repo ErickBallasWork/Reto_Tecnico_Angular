@@ -1,11 +1,14 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
-import { FinancialProduct } from '../../core/models/financial-product.model';
+import { API_HEADERS } from '../../core/constants/api.constants';
+import { authHeaderInterceptor } from '../../core/interceptors/auth-header.interceptor';
+import { httpErrorInterceptor } from '../../core/interceptors/http-error.interceptor';
+import { ApiError, FinancialProduct } from '../../core/models/financial-product.model';
 import { ProductHttpRepository } from './product-http.repository';
 
 describe('ProductHttpRepository', () => {
@@ -24,7 +27,9 @@ describe('ProductHttpRepository', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(
+          withInterceptors([authHeaderInterceptor, httpErrorInterceptor])
+        ),
         provideHttpClientTesting(),
         ProductHttpRepository,
       ],
@@ -37,12 +42,15 @@ describe('ProductHttpRepository', () => {
     httpMock.verify();
   });
 
-  it('should fetch and normalize products on getAll()', () => {
+  it('should attach authorId and normalize products on getAll()', () => {
     let result: FinancialProduct[] = [];
     repository.getAll().subscribe((data) => (result = data));
 
     const req = httpMock.expectOne(`${environment.apiUrl}/bp/products`);
     expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get(API_HEADERS.AUTHOR_ID)).toBe(
+      environment.defaultAuthorId
+    );
     req.flush([
       {
         ...sampleProduct,
@@ -73,13 +81,16 @@ describe('ProductHttpRepository', () => {
 
     const req = httpMock.expectOne(`${environment.apiUrl}/bp/products`);
     expect(req.request.method).toBe('POST');
+    expect(req.request.headers.get(API_HEADERS.AUTHOR_ID)).toBe(
+      environment.defaultAuthorId
+    );
     expect(req.request.body).toEqual(sampleProduct);
     req.flush(sampleProduct);
 
     expect(created).toEqual(sampleProduct);
   });
 
-  it('should update product via PUT /bp/products', () => {
+  it('should update product via PUT /bp/products and surface normalized 401 ApiError', () => {
     let updated: FinancialProduct | undefined;
     repository.update(sampleProduct).subscribe((res) => (updated = res));
 
@@ -87,11 +98,23 @@ describe('ProductHttpRepository', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual(sampleProduct);
     req.flush(sampleProduct);
-
     expect(updated).toEqual(sampleProduct);
+
+    let caught: ApiError | undefined;
+    repository.update(sampleProduct).subscribe({
+      error: (err: ApiError) => (caught = err),
+    });
+
+    const errReq = httpMock.expectOne(`${environment.apiUrl}/bp/products`);
+    errReq.flush('You must be the owner', {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+    expect(caught?.status).toBe(401);
+    expect(caught?.message).toBe('You must be the owner');
   });
 
-  it('should delete product via DELETE /bp/products?id=...', () => {
+  it('should delete product via DELETE /bp/products?id=... and surface normalized 404 ApiError', () => {
     let message = '';
     repository.delete('bp-test-1').subscribe((res) => (message = res));
 
@@ -101,7 +124,21 @@ describe('ProductHttpRepository', () => {
     expect(req.request.method).toBe('DELETE');
     expect(req.request.responseType).toBe('text');
     req.flush('Product successfully removed');
-
     expect(message).toBe('Product successfully removed');
+
+    let caught: ApiError | undefined;
+    repository.delete('bp-missing-1').subscribe({
+      error: (err: ApiError) => (caught = err),
+    });
+
+    const errReq = httpMock.expectOne(
+      `${environment.apiUrl}/bp/products?id=bp-missing-1`
+    );
+    errReq.flush('Not product found with that id', {
+      status: 404,
+      statusText: 'Not Found',
+    });
+    expect(caught?.status).toBe(404);
+    expect(caught?.message).toBe('Not product found with that id');
   });
 });
