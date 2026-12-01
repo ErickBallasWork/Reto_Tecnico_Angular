@@ -16,10 +16,19 @@ Aplicación web desarrollada en **Angular 21 (Zoneless + Signals + Standalone Co
 ## Arquitectura SOLID & Clean Feature-Based
 
 ```text
-src/
-├── environments/
-│   ├── environment.ts              # Configuración dev (useMockApi: true, modo 100% local)
-│   └── environment.prod.ts         # Configuración prod (useMockApi: true, modo 100% local)
+├── server/                         # Backend REST en Node 22 + SQLite nativo (node:sqlite)
+│   ├── database.mjs                # Esquema SQLite (data/products.db) con prepared statements
+│   ├── validators.mjs              # Validación de ID, URL segura de logo y anti-SQLi/XSS
+│   ├── app.mjs                     # Router HTTP REST (/bp/products*) + CORS
+│   ├── index.mjs                   # Servidor HTTP en http://127.0.0.1:3000
+│   └── dev-runner.mjs              # Ejecución conjunta API SQLite + ng serve
+├── public/
+│   ├── logos/                      # Íconos SVG locales para productos semilla
+│   └── openapi.json                # Especificación OpenAPI 3.0.3 (Swagger)
+├── src/
+│   ├── environments/
+│   │   ├── environment.ts          # apiUrl: http://localhost:3000/ipf-msa-productosfinancieros
+│   │   └── environment.prod.ts
 ├── app/
 │   ├── core/
 │   │   ├── constants/              # Endpoints, headers y claves de almacenamiento
@@ -54,11 +63,19 @@ src/
 npm install
 ```
 
-### 2. Servidor de desarrollo
+### 2. Servidor completo (Backend SQLite + Frontend Angular)
 ```bash
 npm start
 ```
-Abre `http://localhost:4200/` en el navegador. La aplicación opera 100% en modo local a través de `HttpClient` + `mockApiInterceptor`.
+Inicia simultáneamente el backend REST en `http://127.0.0.1:3000` (persistiendo en `data/products.db`) y la aplicación Angular en `http://localhost:4200/`.
+- **Catálogo:** `http://localhost:4200/products`
+- **Swagger / OpenAPI:** `http://localhost:4200/api-docs`
+
+Si deseas iniciarlos por separado:
+```bash
+npm run start:api   # Solo API SQLite (puerto 3000)
+npm run start:web   # Solo Angular (puerto 4200)
+```
 
 ### 3. Compilación de producción
 ```bash
@@ -78,16 +95,20 @@ npm test
 # Modo observador
 npm run test:watch
 
-# Ejecutar pruebas con reporte de cobertura
+# Pruebas unitarias del frontend (Jest + cobertura >= 70%)
 npm run test:coverage
+
+# Pruebas de integración del backend SQLite (node:test + node:sqlite)
+npm run test:server
 ```
 
 ---
 
-## Arquitectura de Datos 100% Local (`HttpClient` + `mockApiInterceptor`)
+## Arquitectura de Persistencia SQLite y Seguridad
 
-La aplicación mantiene intacta la capa HTTP real (`ProductHttpRepository` usando `HttpClient` hacia `/ipf-msa-productosfinancieros/bp/products*`) con el orden de interceptores `[authHeaderInterceptor, mockApiInterceptor, httpErrorInterceptor]` en `app.config.ts`:
+La aplicación mantiene intacta la capa HTTP (`ProductHttpRepository` usando `HttpClient`) y persiste los datos en una base de datos real **SQLite** (`data/products.db`) mediante el módulo nativo `node:sqlite` de Node 22+:
 
-- `src/environments/environment.ts` y `src/environments/environment.prod.ts` configuran `apiUrl: '/ipf-msa-productosfinancieros'`, `defaultAuthorId: 'bp-officer-2026'` y `useMockApi: true`.
-- `authHeaderInterceptor` adjunta el header `authorId`.
-- `mockApiInterceptor` intercepta todas las rutas `/bp/products*`, valida `authorId` y ownership, simula `400ms` de latencia de red y persiste los datos en `localStorage` inicializados con 6 productos financieros de Banco Pichincha.
+- **Inmunidad a SQL Injection:** todas las consultas en `server/database.mjs` usan **sentencias preparadas (`db.prepare(...).run/get/all` con marcadores `?`)**, complementadas por `noSqlInjectionValidator` en frontend y backend.
+- **Formato estricto de ID:** `^[a-zA-Z]{2,4}-[a-zA-Z0-9]{1,6}(-[a-zA-Z0-9]{1,3})?$` (ej. `bp-crd-01`).
+- **URLs seguras en Logo:** `safeLogoUrlValidator` restringe a `https://` público, imágenes raster `base64` o assets locales `/logos/*`, bloqueando `javascript:`, `data:text/html`, `data:image/svg+xml`, credenciales embebidas e IPs privadas.
+- **Fallback sin servidor:** si en algún entorno estático deseas operar sin Node, cambia `useMockApi: true` en `environment.ts` para activar `mockApiInterceptor` con `localStorage`.

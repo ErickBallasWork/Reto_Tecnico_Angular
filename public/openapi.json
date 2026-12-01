@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "/ipf-msa-productosfinancieros",
-      "description": "Entorno Local Simulado (mockApiInterceptor + localStorage)"
+      "url": "http://localhost:3000/ipf-msa-productosfinancieros",
+      "description": "Backend Local con SQLite (data/products.db)"
     }
   ],
   "tags": [
