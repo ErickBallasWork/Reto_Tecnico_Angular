@@ -45,3 +45,6 @@ Thumbs.db
 
 # Local SQLite database
 /data/*.db*
+
+# MCP configuration
+.mcp.json
