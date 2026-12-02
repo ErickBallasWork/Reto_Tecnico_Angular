@@ -16,7 +16,11 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance).toBeTruthy();
-    expect(compiled.textContent).toContain('BANCO PICHINCHA');
+    expect(compiled.querySelector('.bp-header__brand')?.getAttribute('aria-label')).toBe(
+      'Banco Pichincha - Ir al listado de productos',
+    );
+    expect(compiled.textContent).toContain('Catálogo');
+    expect(compiled.textContent).toContain('API Docs (Swagger)');
   });
 
   it('should display and dismiss global notification banner', () => {
