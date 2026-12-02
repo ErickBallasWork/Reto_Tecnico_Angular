@@ -37,19 +37,11 @@
     }
   }
 
-  &__isotipo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  &__title {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--bp-navy);
-    white-space: nowrap;
+  &__logo {
+    display: block;
+    width: 204px;
+    max-width: 100%;
+    height: auto;
   }
 
   &__nav {
@@ -95,9 +87,8 @@
       display: none;
     }
 
-    &__title {
-      font-size: 16px;
-      letter-spacing: 0.06em;
+    &__logo {
+      width: 171px;
     }
 
     &__nav {
